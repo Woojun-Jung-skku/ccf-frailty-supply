@@ -1,0 +1,130 @@
+{
+ "period": [
+  "2015-01",
+  "2025-12"
+ ],
+ "months": 132,
+ "codes": 10,
+ "total_usd": 45263194540.0,
+ "world_rows_usd": 45263194540.0,
+ "share": {
+  "Japan": 0.40258585785182627,
+  "China": 0.2621414049667737,
+  "USA": 0.11092518959445058,
+  "Singapore": 0.07447801058365157,
+  "Germany": 0.030437303972933413,
+  "Taiwan": 0.026118062191904674,
+  "Qatar": 0.019749377901509466,
+  "Czechia": 0.014325376292806398,
+  "Malaysia": 0.013091931690246094
+ },
+ "share_other": 0.046147484953897866,
+ "share_japan_china": 0.6647272628186,
+ "share_japan_china_by_period": {
+  "2015-2018": 0.68027929404562,
+  "2019-2022": 0.6671778986261165,
+  "2023-2025": 0.6464468774828184
+ },
+ "share_by_period": {
+  "2015-2018": {
+   "Japan": 0.4462285739450637,
+   "China": 0.2340507201005563,
+   "USA": 0.11635838572481834
+  },
+  "2019-2022": {
+   "Japan": 0.42708610920155116,
+   "China": 0.2400917894245654,
+   "USA": 0.11122764597101954
+  },
+  "2023-2025": {
+   "Japan": 0.3292322335213978,
+   "China": 0.3172146439614206,
+   "USA": 0.10523173824942822
+  }
+ },
+ "share_japan_china_without_si_wafer": 0.6663566548457094,
+ "largest_origin_by_input": {
+  "Rare gases": {
+   "origin": "USA",
+   "share": 0.32474666980881894,
+   "usd": 3140386747.0
+  },
+  "Si": {
+   "origin": "USA",
+   "share": 0.3788649798120568,
+   "usd": 2952415680.0
+  },
+  "HF": {
+   "origin": "China",
+   "share": 0.7393292169127538,
+   "usd": 1927237798.0
+  },
+  "Halides": {
+   "origin": "Japan",
+   "share": 0.5415702175574474,
+   "usd": 707935085.0
+  },
+  "Ge oxide": {
+   "origin": "China",
+   "share": 0.48475221947122465,
+   "usd": 364910453.0
+  },
+  "Fluorides": {
+   "origin": "Japan",
+   "share": 0.46922241875150805,
+   "usd": 702776798.0
+  },
+  "Resist": {
+   "origin": "Japan",
+   "share": 0.7969287629818758,
+   "usd": 5179591450.0
+  },
+  "Si wafer": {
+   "origin": "Japan",
+   "share": 0.34136552429973555,
+   "usd": 24618417253.0
+  },
+  "PI film": {
+   "origin": "Japan",
+   "share": 0.7595560135375464,
+   "usd": 5054268609.0
+  },
+  "Ga/Ge metal": {
+   "origin": "China",
+   "share": 0.7867354787574492,
+   "usd": 615254667.0
+  }
+ },
+ "inputs_led": {
+  "Japan": 5,
+  "China": 3,
+  "USA": 2
+ },
+ "groups": {
+  "Japan": {
+   "streams": 9,
+   "onsets": 50,
+   "onset_months": 45,
+   "share": 0.40258585785182627
+  },
+  "China": {
+   "streams": 9,
+   "onsets": 51,
+   "onset_months": 40,
+   "share": 0.2621414049667737
+  },
+  "USA": {
+   "streams": 8,
+   "onsets": 98,
+   "onset_months": 71,
+   "share": 0.11092518959445058
+  }
+ },
+ "panel": {
+  "streams": 35,
+  "origins": 11,
+  "onsets": 272,
+  "active_stream_months": 4013
+ },
+ "check_stream_shares_max_abs_diff": 0.0
+}
