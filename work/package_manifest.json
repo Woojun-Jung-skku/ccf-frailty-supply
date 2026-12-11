@@ -34,6 +34,7 @@
   "app_v11_comention.py",
   "fetch_comtrade_mirror.sh",
   "app_v11_mirror.py",
+  "app_v11_checks.py",
   "tokens_v07.py",
   "figstyle.py",
   "fig1_framework.py",

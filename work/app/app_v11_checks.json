@@ -1,0 +1,113 @@
+{
+ "convergence": {
+  "S1 calendar": {
+   "success": true,
+   "nll": 861.7612048660893,
+   "proj_grad": 1.5090679868877337e-06,
+   "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH"
+  },
+  "IND calendar": {
+   "success": true,
+   "nll": 863.2226980202917,
+   "proj_grad": 3.6979780381282854e-06,
+   "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH"
+  },
+  "BFR calendar": {
+   "success": true,
+   "nll": 862.8133720821439,
+   "proj_grad": 1.546312525680814e-05,
+   "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH"
+  },
+  "S1 no calendar": {
+   "success": true,
+   "nll": 864.8377194594133,
+   "proj_grad": 2.829994806814813e-06,
+   "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH"
+  },
+  "IND no calendar": {
+   "success": true,
+   "nll": 866.9878921620972,
+   "proj_grad": 1.942926319379133e-06,
+   "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH"
+  },
+  "S1 supply": {
+   "success": true,
+   "nll": 744.5179039115718,
+   "proj_grad": 3.6308819939878196e-06,
+   "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH"
+  },
+  "IND supply": {
+   "success": true,
+   "nll": 745.0303638470059,
+   "proj_grad": 3.21792456519625e-06,
+   "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH"
+  }
+ },
+ "grid_vs_full": {
+  "corner_fast": 0.016948478537892466,
+  "corner_full": 0.01695277292599064,
+  "grid_max_stored": 0.016948478537892466,
+  "after_811292_China_fast": 0.013742443386309852,
+  "after_811292_China_full": 0.013740865573147163,
+  "after_811292_China_stored_worst": 0.013742443386309852,
+  "after_282560_China_fast": 0.01426399055821843,
+  "after_282560_China_full": 0.014265278735957279,
+  "after_282560_China_stored_worst": 0.01426399055821843,
+  "after_370790_Japan_fast": 0.016640036705987637,
+  "after_370790_Japan_full": 0.016645368494558367,
+  "after_370790_Japan_stored_worst": 0.016640036705987637,
+  "largest_difference": 5.331788570730328e-06
+ },
+ "p2_at_mirror": {
+  "ac_mirror_china": 0.7405770459191642,
+  "independence": 0.012021952391189219,
+  "fitted": 0.013275320623504505,
+  "mirror_china_only": 0.014999661131650258,
+  "mirror_china_with_fitted_usa": 0.01504787862195555,
+  "lo965": 0.5336293983392181
+ },
+ "qmc_se_fusion": {
+  "assoc_0.0": {
+   "p": 1.9084048066716923,
+   "se": 4.884437365665577e-05,
+   "stored": 1.9084048066716923
+  },
+  "assoc_0.3": {
+   "p": 1.9618672779281532,
+   "se": 0.0008262553937798998,
+   "stored": 1.9618672779281532
+  },
+  "assoc_0.4": {
+   "p": 1.9439769216151443,
+   "se": 0.0007184933002331934,
+   "stored": 1.9439769216151443
+  },
+  "assoc_1.0": {
+   "p": 1.6959692713763297,
+   "se": 0.00010832915658880125,
+   "stored": 1.6959692713763297
+  },
+  "cosine_0.0": {
+   "p": 1.7159701136733443,
+   "se": 0.0002887795420479774,
+   "stored": 1.7159701136733443
+  },
+  "cosine_0.3": {
+   "p": 1.8062089146654488,
+   "se": 0.0004158529061005156,
+   "stored": 1.8062089146654488
+  },
+  "cosine_0.4": {
+   "p": 1.8127847368502232,
+   "se": 0.0003718663478816517,
+   "stored": 1.8127847368502232
+  },
+  "cosine_1.0": {
+   "p": 1.6959426889359246,
+   "se": 0.0002082951493449311,
+   "stored": 1.6959426889359246
+  }
+ },
+ "note": "qmc_se_fusion values in percentage points; all other probabilities as fractions",
+ "elapsed_s": 29.470657348632812
+}
