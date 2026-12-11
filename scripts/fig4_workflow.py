@@ -3,7 +3,9 @@ borders, one bold title + one grey line per box, stage titles with an underline,
 Emphasis by border weight only (the system-analysis box).
 Version 2.0 of the paper: two information sources in Stage 1 (trade records and publication records) feed the candidate
 common-cause structures of Stage 2; the model is fitted under each structure in Stage 3 (lunar calendar as a covariate);
-Stage 4 reports intervals over parameters and structures."""
+Stage 4 reports intervals over parameters and structures.
+Version 2.2: model F (15), which fuses the two sources in one likelihood, joins the candidate structures, and the
+intervals of Stage 4 also run over its origin share omega."""
 import os as _os
 SP_ROOT = _os.environ.get('PAPER_S_ROOT') or _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 import sys
@@ -65,7 +67,7 @@ b1 = box(0, Y_UP, 'Trade records', 'UN Comtrade, monthly imports')
 b2 = box(1, Y_UP, 'Streams and onsets', 'flow falls below half its median')
 b1p = box(0, Y_LOW, 'Publication records', 'OpenAlex titles and abstracts')
 b2p = box(1, Y_LOW, 'Association of inputs', 'co-mention; technology clusters')
-b3 = box(2, Y_MID, 'Candidate structures', r'origin; origin $\times$ cluster')
+b3 = box(2, Y_MID, 'Candidate structures', r'origin; origin $\times$ cluster; fused')
 b4 = box(3, Y_MID, 'Supply structure', r'inputs, sources, shares $\rightarrow$ $\varphi$')
 # row 2: inference (Stage 3) and decisions (Stage 4)
 stage((0, 1), Y_R2 + BH, 'Stage 3  Inference')
@@ -73,7 +75,7 @@ stage((2, 3), Y_R2 + BH, 'Stage 4  System decisions')
 b5 = box(0, Y_R2, 'Estimation by structure', 'profile likelihood (12); calendar')
 b6 = box(1, Y_R2, 'Identification and pattern', 'pair rule (13); weights (14)')
 b7 = box(2, Y_R2, 'Reliability and importance', r'exact (7) or pairwise (10); $I_g$, $\Delta_i$', strong=True)
-b8 = box(3, Y_R2, 'Interval outputs', r'ranges over $\Theta_s$ and structures')
+b8 = box(3, Y_R2, 'Interval outputs', r'ranges over $\Theta_s$, $\omega$, structures')
 # straight arrows between consecutive boxes
 for a, b in [(b1, b2), (b1p, b2p), (b3, b4), (b5, b6), (b6, b7), (b7, b8)]:
     arrow((a[0] + BW, a[1] + BH / 2), (b[0], b[1] + BH / 2))

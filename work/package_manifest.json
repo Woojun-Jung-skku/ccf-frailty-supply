@@ -23,6 +23,7 @@
   "fetch_openalex.py",
   "app_v09_publications.py",
   "app_v09_shares.py",
+  "app_v10_fusion.py",
   "tokens_v07.py",
   "figstyle.py",
   "fig1_framework.py",
