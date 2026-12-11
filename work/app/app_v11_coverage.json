@@ -1,0 +1,64 @@
+{
+ "replicates": 200,
+ "level": 0.965,
+ "summary": {
+  "A": {
+   "n": 200,
+   "truth": {
+    "China": 1.975612314492336,
+    "Japan": 9999.99999999999,
+    "USA": 5.212263112694904
+   },
+   "p2_truth": 0.013272734993469613,
+   "p2_independence": 0.012021952391189219,
+   "coverage_alpha": 0.94,
+   "coverage_dep": 0.995,
+   "coverage_full": 0.485,
+   "converged": 0.98,
+   "corner_max": 1.0,
+   "range_lo_median": 0.011701118901148347,
+   "range_hi_median": 0.016488350630321814,
+   "width_median": 0.004564062041038089,
+   "se_binomial": 0.021213203435596427
+  },
+  "B": {
+   "n": 200,
+   "truth": {
+    "China": 1.0,
+    "Japan": 1.0,
+    "USA": 1.0
+   },
+   "p2_truth": 0.015353626225989958,
+   "p2_independence": 0.012021952391189219,
+   "coverage_alpha": 0.935,
+   "coverage_dep": 0.99,
+   "coverage_full": 0.505,
+   "converged": 0.945,
+   "corner_max": 0.975,
+   "range_lo_median": 0.011755347193314822,
+   "range_hi_median": 0.01870795389361741,
+   "width_median": 0.006833032602915102,
+   "se_binomial": 0.021213203435596427
+  },
+  "C": {
+   "n": 200,
+   "truth": {
+    "China": null,
+    "Japan": null,
+    "USA": null
+   },
+   "p2_truth": 0.012021952391189219,
+   "p2_independence": 0.012021952391189219,
+   "coverage_alpha": 0.94,
+   "coverage_dep": 0.94,
+   "coverage_full": 0.275,
+   "converged": 0.97,
+   "corner_max": 1.0,
+   "range_lo_median": 0.011508547716701725,
+   "range_hi_median": 0.01466296218688216,
+   "width_median": 0.0030989666860404995,
+   "se_binomial": 0.021213203435596427
+  }
+ },
+ "elapsed_s": 982.7976169586182
+}

@@ -13,7 +13,8 @@ written by fetch_openalex.py), and computes
  3. technology clusters of the inputs, from the publication relatedness alone (average linkage, number of clusters
     by the silhouette on the publication data); a frailty per origin x cluster group (S-0 form, calendar term on the
     China streams); fit, AIC, profile bounds; P(two or more inputs disrupted) at independence, at the fitted values
-    and at the most dependent corner of the box with joint coverage about 0.90;
+    and at the most dependent corner of the box with joint coverage about 0.90 (conditional quasi-Monte Carlo of
+    sysprob.py since v2.3);
  4. research capability by author country for each input (shares of works), for the re-sourcing discussion.
 Output: work/app/app_v09_publications.json
 """
@@ -31,6 +32,7 @@ import app_model2 as am
 from app_model2 import (Model2, GROUPS, multi, origins, periods, T, H1, W, S1_STARTS, MMAX, AP_FIXED, pack,
                         ll_S1b, ll_INDb, profile_interval)
 import ccffit2 as cf
+import sysprob as sp
 
 t0 = time.time()
 OUT = {}
@@ -308,27 +310,18 @@ shares = json.load(open(f'{W}/app_v07_main.json'))['shares']
 INPUTS = sorted({int(s.split('_')[0]) for s in shares})
 
 
-def p_two_mc(streams, ac_map, n=400_000, seed=7):
-    """streams: list of (sid, group, marginal hazard m). ac_map: group -> alpha_c (missing or inf: independent)."""
-    r = np.random.default_rng(seed)
-    gl = sorted({g for _, g, _ in streams if np.isfinite(ac_map.get(g, np.inf)) and ac_map.get(g, np.inf) < 5e3})
-    etas = {g: r.gamma(ac_map[g], 1 / ac_map[g], size=n) for g in gl}
-    u = r.random((n, len(streams)))
-    inter = np.zeros((n, len(streams)), bool)
-    for k, (sid, g, m) in enumerate(streams):
-        if g in etas:
-            a = ac_map[g]; lam = a * np.expm1(m / a)
-            inter[:, k] = u[:, k] < -np.expm1(-lam * etas[g])
-        else:
-            inter[:, k] = u[:, k] < -np.expm1(-m)
-    sid_idx = {s: k for k, (s, _, _) in enumerate(streams)}
-    dis = np.zeros((n, len(INPUTS)), bool)
-    for j, c in enumerate(INPUTS):
-        cols = [sid_idx[s] for s in shares if s.startswith(f'{c}_')]
-        wv = np.array([shares[s] for s in shares if s.startswith(f'{c}_')])
-        dis[:, j] = (inter[:, cols] * wv).sum(1) > 0.5
-    nd = dis.sum(1)
-    return float((nd >= 2).mean())
+_PTS = {}
+
+
+def p_two_mc(streams, ac_map):
+    """streams: list of (sid, group, marginal hazard m). ac_map: group -> alpha_c (missing or inf: independent).
+    Conditional quasi-Monte Carlo (sysprob.py, since v2.3; plain Monte Carlo over 400,000 months before): exact given the
+    frailties, the same Sobol points for every call with the same groups (common random numbers)."""
+    groups = [g for g in dict.fromkeys(g for _, g, _ in streams) if '|' in g or g in ac_map]
+    if len(groups) not in _PTS:
+        _PTS[len(groups)] = sp.Points(len(groups))
+    inp = sp.Inputs(shares, [s for s, _, _ in streams], thr=0.5)
+    return sp.grouped_p(inp, streams, ac_map, groups, k=2, pts=_PTS[len(groups)])
 
 
 def streams_of(model, x, ac_hat):

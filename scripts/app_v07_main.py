@@ -5,9 +5,10 @@ Computes everything Sections 5.2-5.5 report:
  1. fits (S1, IND, BFR with the same covariate), AIC, per-origin profile curves and bounds (90/95/96.5%), beta profile
  2. period diagnostic c_gt at the fitted values and at the 90% lower bounds
  3. pairwise co-onset pattern (parametric bootstrap) by origin
- 4. system outputs (ordinary month and Lunar New Year month): Monte Carlo and pairwise formula at independence, the
-    fitted values and the corners of the allowed boxes; per-origin importance; re-sourcing priorities (first-order and
-    Monte Carlo with common random numbers); grid scan of the 96.5% box; ranking over the grid
+ 4. system outputs (ordinary month and Lunar New Year month): conditional quasi-Monte Carlo (sysprob.py, since v2.3;
+    the keys keep the name mc) and pairwise formula at independence, the fitted values and the corners of the allowed
+    boxes; per-origin importance; re-sourcing priorities (first-order, and by sysprob with common random numbers); grid
+    scan of the 96.5% box; ranking over the grid
  5. quarterly refit
 Output: work/app/app_v07_main.json, work/app/app_v07_diagnostic.csv, work/app/app_v07_x.npy
 """
@@ -21,6 +22,7 @@ import app_model2 as am
 from app_model2 import Model2, GROUPS, multi, origins, periods, T, H1, W, S1_STARTS, BFR_STARTS, profile_interval
 import ccffit2 as cf
 import ccfmodel as cm
+import sysprob as sp
 
 t_start = time.time()
 OUT = {}
@@ -216,23 +218,20 @@ def hazards(ac_map, month='ordinary', moved=()):
     return lam, grp
 
 
-def simulate(ac_map, n=400_000, seed=7, month='ordinary', moved=(), return_nd=False):
-    rng = np.random.default_rng(seed)
-    etas = {o: (rng.gamma(ac_map[o], 1 / ac_map[o], size=n) if live(ac_map.get(o, np.inf)) else np.ones(n)) for o in multi}
-    u = rng.random((n, K))
-    lam, grp = hazards(ac_map, month, moved)
-    lamt = np.tile(lam, (n, 1))
-    for k in range(K):
-        if grp[k] is not None:
-            lamt[:, k] *= etas[grp[k]]
-    interrupted = u < -np.expm1(-lamt)
-    dis = np.zeros((n, len(inputs)), bool)
-    for j, c in enumerate(inputs):
-        dis[:, j] = (interrupted[:, in_cols[c]] * in_w[c]).sum(1) > 0.5
-    nd = dis.sum(1)
-    res = dict(p_any=float((nd >= 1).mean()), p_two=float((nd >= 2).mean()), p_two_3m=float(1 - (1 - (nd >= 2).mean()) ** 3),
-               se_two=float(np.sqrt((nd >= 2).mean() * (1 - (nd >= 2).mean()) / n)))
-    return (res, nd) if return_nd else res
+SYS_INP = sp.Inputs(shares, [s[0] for s in all_streams], thr=0.5)
+SYS_PTS = sp.Points(len(multi))
+
+
+def simulate(ac_map, month='ordinary', moved=()):
+    """P(one or more) and P(two or more inputs disrupted) by conditional quasi-Monte Carlo (sysprob.py, v2.3): exact
+    given the frailties, randomised Sobol points for the frailties, the same points for every call (common random numbers).
+    The plain Monte Carlo of v2.2 and earlier sampled every stream (400,000 months, standard error about 0.017 points)."""
+    hm = np.exp(beta) if month == 'lny' else 1.0
+    st = [(sid, o, float(marg_hazard(o, mu1 * (hm if o == SCOPE else 1.0)))) for sid, o, mu1, mui in all_streams]
+    acm = {o: ac_map.get(o, np.inf) for o in multi}
+    p2, se2 = sp.grouped_p(SYS_INP, st, acm, list(multi), k=2, pts=SYS_PTS, moved=moved, return_se=True)
+    p1 = sp.grouped_p(SYS_INP, st, acm, list(multi), k=1, pts=SYS_PTS, moved=moved)
+    return dict(p_any=p1, p_two=p2, p_two_3m=float(1 - (1 - p2) ** 3), se_two=se2)
 
 
 # pairwise formula
@@ -289,21 +288,19 @@ for month in ['ordinary', 'lny']:
     # per-origin importance by Monte Carlo at the 96.5% most dependent corner (common random numbers) and at the fitted values
     for key in ['most96.5', 'fitted']:
         acm = S[key]['ac']
-        base, nd0 = simulate(acm, month=month, return_nd=True)
+        base = simulate(acm, month=month)['p_two']
         imp_mc = {}
         for o in multi:
             if not live(acm.get(o, np.inf)):
                 imp_mc[o] = 0.0; continue
             acm_o = dict(acm); acm_o[o] = np.inf
-            _, nd1 = simulate(acm_o, month=month, return_nd=True)
-            imp_mc[o] = float(((nd0 >= 2).mean() - (nd1 >= 2).mean()))
+            imp_mc[o] = float(base - simulate(acm_o, month=month)['p_two'])
         S[key]['per_origin_mc'] = imp_mc
-        # Monte Carlo re-sourcing priorities with common random numbers: move one stream out of its group
+        # re-sourcing priorities with common random numbers: move one stream out of its group
         pri_mc = {}
         for sid, o, mu1, mui in all_streams:
             if o in multi and live(acm.get(o, np.inf)):
-                _, nd1 = simulate(acm, month=month, moved=(sid,), return_nd=True)
-                pri_mc[sid] = float((nd0 >= 2).mean() - (nd1 >= 2).mean())
+                pri_mc[sid] = float(base - simulate(acm, month=month, moved=(sid,))['p_two'])
         S[key]['priority_mc'] = pri_mc
         top = sorted(S[key]['priority'].items(), key=lambda kv: -kv[1])[:7]
         print(f"[{month}] {key}: per-origin importance MC {imp_mc} pw {S[key]['per_origin']}")

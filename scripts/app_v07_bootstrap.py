@@ -3,9 +3,10 @@ Parametric bootstrap of B panels under the main model (S-0 frailty by origin + L
 group), activity mask as observed, dispersions at their estimates (Japan independent). In each replicate the margins
 and beta are re-estimated with the dispersions fixed; the allowed set Theta (96.5% box of the original fit) is kept.
 For each replicate: P(two or more inputs disrupted) in an ordinary month at the least dependent corner (independence,
-exact polynomial), at the fitted dispersions and at the most dependent corner (pairwise formula, corrected by the
-Monte Carlo / pairwise ratio of the original fit at that corner); 50 replicates checked by Monte Carlo; coarse grid check;
-ranking stability of the re-sourcing priorities.
+exact polynomial), at the fitted dispersions and at the most dependent corner (conditional quasi-Monte Carlo of
+sysprob.py since v2.3, exact given the frailties; v2.2 corrected the pairwise formula by the Monte Carlo / pairwise ratio
+of the original fit), with the pairwise formula alongside; in the first 50 replicates, a coarse grid of the box checks
+that the corners give the extremes; ranking stability of the re-sourcing priorities (pairwise formula).
 Output: work/app/app_v07_bootstrap.json
 """
 import os as _os
@@ -20,6 +21,7 @@ import app_model2 as am
 from app_model2 import GROUPS, multi, origins, periods, T, H1, W
 import ccffit2 as cf
 import ccfmodel as cm
+import sysprob as sp
 jax.config.update('jax_enable_x64', True)
 
 t_start = time.time()
@@ -140,30 +142,14 @@ def outputs(mu_rep, ac_map):
                 per_origin={g[0].split('_')[1]: -v for g, v in zip(groups, imp['per_group'])})
 
 
-def simulate(mu_rep, ac_map, n=400_000, seed=7):
-    rng = np.random.default_rng(seed)
-    lam = []; grp = []
-    for o in ORDER:
-        a = ac_map.get(o, np.inf)
-        for mu1 in mu_rep[o]:
-            if live(a):
-                lam.append(mu_for(o, mu1, a)); grp.append(o)
-            else:
-                lam.append(marg_hazard(o, mu1)); grp.append(None)
-    lam = np.array(lam); K = len(lam)
-    etas = {o: (rng.gamma(ac_map[o], 1 / ac_map[o], size=n) if live(ac_map.get(o, np.inf)) else np.ones(n)) for o in multi}
-    lamt = np.tile(lam, (n, 1))
-    for k_ in range(K):
-        if grp[k_] is not None:
-            lamt[:, k_] *= etas[grp[k_]]
-    interrupted = rng.random((n, K)) < -np.expm1(-lamt)
-    idx = {s: i for i, s in enumerate(sids_all)}
-    nd = np.zeros(n, int)
-    for c in inputs:
-        cols = [idx[s] for s in sids_all if s.startswith(f'{c}_')]
-        w = np.array([shares[sids_all[i]] for i in cols])
-        nd += ((interrupted[:, cols] * w).sum(1) > 0.5)
-    return float((nd >= 2).mean())
+SYS_INP = sp.Inputs(shares, sids_all, thr=0.5)
+SYS_PTS = sp.Points(len(multi), n=2 ** 13, r=4)
+
+
+def exact(mu_rep, ac_map):
+    """P(two or more inputs disrupted) by conditional quasi-Monte Carlo (sysprob.py), margins from mu_rep"""
+    st = [(sid, o, float(marg_hazard(o, mu1))) for o in ORDER for sid, mu1 in zip(GROUPS[o][0], mu_rep[o])]
+    return sp.grouped_p(SYS_INP, st, {o: ac_map.get(o, np.inf) for o in multi}, list(multi), k=2, pts=SYS_PTS)
 
 
 orig = dict(ind=outputs(mu_hat, {}), fit=outputs(mu_hat, ac_hat), most=outputs(mu_hat, corner_most))
@@ -203,7 +189,7 @@ for b in range(B):
     mu_b = {o: np.exp(r.x[slot[o][0]:slot[o][1]]) for o in ORDER}
     o_ind = outputs(mu_b, {}); o_fit = outputs(mu_b, ac_hat); o_most = outputs(mu_b, corner_most)
     rec = dict(b=b, beta=float(r.x[I_BETA]), n_onsets=int(sum((Xb[o] == 1).sum() for o in ORDER)),
-               L=o_ind['p_ind'], F_pw=o_fit['p'], U_pw=o_most['p'], F=o_fit['p'] * ratio_fitted, U=o_most['p'] * ratio_corner,
+               L=o_ind['p_ind'], F_pw=o_fit['p'], U_pw=o_most['p'], F=exact(mu_b, ac_hat), U=exact(mu_b, corner_most),
                per_origin_most={o: o_most['per_origin'].get(o, 0.0) for o in multi})
     tw = top_within(o_most['priority']); twf = top_within(o_fit['priority'])
     rec['lead_same_most'] = {o: tw[o][:1] == top_orig['most'][o][:1] for o in multi}
@@ -212,12 +198,11 @@ for b in range(B):
     rec['lead_same_fit'] = {o: twf[o][:1] == top_orig['fit'][o][:1] for o in multi if top_orig['fit'][o]}
     rec['overall_lead_same_most'] = (max(o_most['priority'], key=o_most['priority'].get) == lead_orig['most'])
     if b < NMC:
-        mc_most = simulate(mu_b, corner_most, seed=100 + b); mc_fit = simulate(mu_b, ac_hat, seed=200 + b)
-        # coarse grid (3 points per origin) of the 96.5% box with the pairwise formula: is the corner the maximum?
+        # coarse grid (3 points per origin) of the 96.5% box, exact values: is the corner the maximum?
         gvals = []
         for combo in itertools.product(*[[corner_most[o], np.sqrt(corner_most[o] * 50.0), np.inf] for o in multi]):
-            gvals.append(outputs(mu_b, dict(zip(multi, combo)))['p'])
-        rec['mc_most'] = mc_most; rec['mc_fit'] = mc_fit; rec['grid_max_at_corner'] = bool(np.argmax(gvals) == 0); rec['grid_min_at_independence'] = bool(np.argmin(gvals) == len(gvals) - 1)
+            gvals.append(exact(mu_b, dict(zip(multi, combo))))
+        rec['grid_max_at_corner'] = bool(np.argmax(gvals) == 0); rec['grid_min_at_independence'] = bool(np.argmin(gvals) == len(gvals) - 1)
         mc_rows.append(rec)
     rows.append(rec)
     if b % 100 == 0 or b == B - 1:
@@ -239,14 +224,12 @@ rank = dict(lead_same_most={o: float(np.mean([r[o] for r in R.lead_same_most])) 
 mc = {}
 if mc_rows:
     M = pd.DataFrame(mc_rows)
-    mc = dict(n=len(M), most_pw_corrected_vs_mc=dict(mean_diff=float((M.U - M.mc_most).mean()), max_abs_diff=float((M.U - M.mc_most).abs().max()),
-                                                     corr=float(np.corrcoef(M.U, M.mc_most)[0, 1])),
-              fit_pw_corrected_vs_mc=dict(mean_diff=float((M.F - M.mc_fit).mean()), max_abs_diff=float((M.F - M.mc_fit).abs().max())),
-              mc_most=dict(q05=q(M.mc_most, 0.05), q95=q(M.mc_most, 0.95)), U_same=dict(q05=q(M.U, 0.05), q95=q(M.U, 0.95)),
+    mc = dict(n=len(M), pw_corrected_vs_exact_most=dict(mean_diff=float((M.U_pw * ratio_corner - M.U).mean()),
+                                                        max_abs_diff=float((M.U_pw * ratio_corner - M.U).abs().max())),
               grid_max_at_corner=float(M.grid_max_at_corner.mean()), grid_min_at_independence=float(M.grid_min_at_independence.mean()))
 OUT = dict(B=B, nonconverged=nonconv, ratio_corner=ratio_corner, ratio_fitted=ratio_fitted, corner_most=corner_most, original=dict(L=orig['ind']['p_ind'], F_pw=orig['fit']['p'], U_pw=orig['most']['p'],
-           F=orig['fit']['p'] * ratio_fitted, U=orig['most']['p'] * ratio_corner), summary=summ, ranking=rank, mc_check=mc, elapsed_s=time.time() - t_start,
+           F=exact(mu_hat, ac_hat), U=exact(mu_hat, corner_most)), summary=summ, ranking=rank, checks=mc, elapsed_s=time.time() - t_start,
            replicates=R[['b', 'beta', 'n_onsets', 'L', 'F', 'U']].to_dict('list'))
 json.dump(OUT, open(f'{W}/app_v07_bootstrap.json', 'w'), indent=1, default=float)
-print(json.dumps({k: OUT[k] for k in ['nonconverged', 'original', 'summary', 'ranking', 'mc_check']}, indent=1, default=float))
+print(json.dumps({k: OUT[k] for k in ['nonconverged', 'original', 'summary', 'ranking', 'checks']}, indent=1, default=float))
 print('done', OUT['elapsed_s'])

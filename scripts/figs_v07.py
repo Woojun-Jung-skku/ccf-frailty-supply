@@ -111,8 +111,9 @@ def fig6():
 
 def fig7():
     """(a) P(two or more inputs disrupted) in an ordinary month: fitted value, ranges over the 90% and 96.5% boxes
-    (Monte Carlo filled, pairwise open), independence dashed, 90% bootstrap ranges of the ends as grey bands;
-    (b) re-sourcing priorities at the most dependent corner of the 96.5% box (bars) and at the fitted values (open)."""
+    (full computation of sysprob.py filled, pairwise formula open; the 'mc' keys hold the conditional quasi-Monte Carlo
+    values since v2.3), independence dashed, 90% bootstrap ranges of the ends as grey bands; (b) re-sourcing priorities
+    by the full computation at the most dependent corner of the 96.5% box (bars) and at the fitted values (open)."""
     S = MAIN['system']['ordinary']
     BOOT = json.load(open(f'{WK}/app/app_v07_bootstrap.json'))
     bs = BOOT['summary']
@@ -141,13 +142,13 @@ def fig7():
     ax.set_xticks([0, 1, 2]); ax.set_xticklabels(['fitted\nvalue', '90%\nintervals', '96.5%\nintervals']); ax.set_xlim(-0.5, 2.5)
     ax.set_ylim(0, 3.5); ax.set_yticks([0, 1, 2, 3])
     ax.set_ylabel('P(≥ 2 inputs disrupted\nin an ordinary month), %')
-    h = [Line2D([], [], ls='none', marker='o', mfc=fs.INK, mec='white', ms=5.0, label='Monte Carlo'),
+    h = [Line2D([], [], ls='none', marker='o', mfc=fs.INK, mec='white', ms=5.0, label='full computation'),
          Line2D([], [], ls='none', marker='D', mfc='white', mec=fs.INK, ms=4.2, label='pairwise formula'),
          Patch(facecolor=fs.tint(fs.INK, 0.82), label='90% bootstrap range (margins)')]
     ax.legend(handles=h, loc='upper center', bbox_to_anchor=(0.47, 1.02), handlelength=1.4, fontsize=SMALL, borderaxespad=0.1)
     fs.panel(ax, 'a')
     ax = axs[1]
-    pr_lo = S['most96.5']['priority']; pr_hat = S['fitted']['priority']
+    pr_lo = S['most96.5']['priority_mc']; pr_hat = S['fitted']['priority_mc']
     top = [k for k, _ in sorted(pr_lo.items(), key=lambda kv: -kv[1])[:7]]
     y = np.arange(len(top))[::-1]
     vals_lo = [100 * pr_lo[s] for s in top]; vals_hat = [100 * pr_hat.get(s, 0.0) for s in top]

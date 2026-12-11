@@ -19,7 +19,8 @@ Computes
  4. P(two or more inputs disrupted) in an ordinary month at the fitted values, with the pairwise formula (10);
  5. the range over model F: every omega in [0, 1] (the profile interval), and for each omega the product of the
     per-origin profile intervals of alpha_c given omega at level 0.90 ** (1 / 3), as Theta_s in Section 3.5; exact
-    range by coordinate search (Monte Carlo with common seeds), pairwise formula as a check;
+    range by coordinate search (conditional quasi-Monte Carlo of sysprob.py with common random numbers since v2.3;
+    plain Monte Carlo with common seeds in v2.2), pairwise formula as a check;
  6. sensitivity: cosine clusters; one omega per origin.
 Output: work/app/app_v10_fusion.json
 """
@@ -35,6 +36,7 @@ import app_model2 as am
 from app_model2 import GROUPS, multi, origins, T, H1, W
 import ccffit2 as cf
 import ccfmodel as cm
+import sysprob as sp
 jax.config.update('jax_enable_x64', True)
 
 t0 = time.time()
@@ -215,31 +217,21 @@ def marginal_hazards(x, per_origin_omega=False):
     return mh
 
 
-def p_two(mh, ac_map, omega_map, lab, n=400_000, seed=7):
-    rng = np.random.default_rng(seed)
-    u = rng.random((n, NS))
-    lam = np.zeros((n, NS))
-    for o in ORDER:
-        idx = SLOTS[o]
-        a = ac_map.get(o, np.inf)
-        if o in multi and live(a):
-            omega = omega_map[o]
-            mu_a = a * np.expm1(mh[o] / a)
-            cl = [lab[int(s.split('_')[0])] for s in GROUPS[o][0]]
-            Ug = rng.gamma(omega * a, 1 / a, size=n) if omega > 0 else np.zeros(n)
-            Vk = {c: (rng.gamma((1 - omega) * a, 1 / a, size=n) if omega < 1 else np.zeros(n)) for c in sorted(set(cl))}
-            for j, i in enumerate(idx):
-                lam[:, i] = mu_a[j] * (Ug + Vk[cl[j]])
-        else:
-            lam[:, idx] = mh[o][None, :]
-    inter = u < -np.expm1(-lam)
-    dis = np.zeros((n, len(INPUTS)), bool)
-    for jj, c in enumerate(INPUTS):
-        cols = [SIDX[s] for s in SHARES if s.startswith(f'{c}_')]
-        wv = np.array([SHARES[s] for s in SHARES if s.startswith(f'{c}_')])
-        dis[:, jj] = (inter[:, cols] * wv).sum(1) > 0.5
-    nd = dis.sum(1)
-    return float((nd >= 2).mean())
+_PTS = {}
+
+
+def p_two(mh, ac_map, omega_map, lab, k=2, moved=()):
+    """P(k or more inputs disrupted) under model F by conditional quasi-Monte Carlo (sysprob.py, since v2.3; plain Monte
+    Carlo over 400,000 months in v2.2): exact given the frailties U and V, which are drawn at randomised Sobol points
+    that are the same for every call with the same clusters (common random numbers across omega and alpha_c)."""
+    cluster_of = {s: lab[int(s.split('_')[0])] for s in SIDS}
+    lay = sp.fused_layout({o: GROUPS[o][0] for o in multi}, cluster_of)
+    if len(lay) not in _PTS:
+        _PTS[len(lay)] = sp.Points(len(lay))
+    st = [(s, o, float(mh[o][j])) for o in ORDER for j, s in enumerate(GROUPS[o][0])]
+    inp = sp.Inputs(SHARES, SIDS, thr=0.5)
+    acm = {o: ac_map.get(o, np.inf) for o in multi}
+    return sp.fused_p(inp, st, acm, omega_map, lay, cluster_of, k=k, pts=_PTS[len(lay)], moved=moved)
 
 
 def p_two_pairwise(mh, ac_map, omega_map, lab, detail=False):
@@ -356,12 +348,16 @@ def range_over_omega(kind, omegas=None, n_groups=3):
         ext = {}
         for sense, start, sval in (('max', dict(lo), corner), ('min', {o: np.inf for o in multi}, indep)):
             cur, val = dict(start), sval
-            for o in multi:                                # one sweep of coordinate search
-                for a in grids[o]:
-                    trial = dict(cur); trial[o] = a
-                    v = p_two(mh, trial, phm, lab)
-                    if (sense == 'max' and v > val + 1e-12) or (sense == 'min' and v < val - 1e-12):
-                        cur, val = trial, v
+            for _ in range(3):                             # coordinate search, up to three sweeps
+                changed = False
+                for o in multi:
+                    for a in grids[o]:
+                        trial = dict(cur); trial[o] = a
+                        v = p_two(mh, trial, phm, lab)
+                        if (sense == 'max' and v > val + 1e-12) or (sense == 'min' and v < val - 1e-12):
+                            cur, val, changed = trial, v, True
+                if not changed:
+                    break
             ext[sense] = dict(p_two=val, ac={o: (float(a) if np.isfinite(a) else None) for o, a in cur.items()},
                               pairwise=p_two_pairwise(mh, cur, phm, lab))
         row = dict(omega=float(ph), lr=float(2 * (r.fun - rF.fun)), ac_hat=ac_hat, ac_lo=lo, ac_hi=hi,

@@ -7,9 +7,10 @@ This script rebuilds the panel for other thresholds and windows and repeats, for
  1. the fits of the main model (S-0 frailty per origin group, Lunar New Year covariate on the China group) and of
     independence with the same covariate: Akaike criteria, calendar coefficient, per-origin dispersions with their 90%
     profile intervals, 96.5% lower bounds and likelihood ratios against independence;
- 2. the ordinary-month probability that two or more inputs are disrupted, by Monte Carlo (400,000 months) under
-    independence, at the fitted dispersions and at the most dependent corner of the 96.5% box, margins held at their
-    fitted values (the definitions of app_v07_main.py).
+ 2. the ordinary-month probability that two or more inputs are disrupted, by conditional quasi-Monte Carlo
+    (sysprob.py, since v2.3; Monte Carlo over 400,000 months before) under independence, at the fitted dispersions
+    and at the most dependent corner of the 96.5% box, margins held at their fitted values (the definitions of
+    app_v07_main.py).
 With THRESH = 0.5 and WINDOW = 12 the script must reproduce the archived panel and the archived results exactly; it
 stops if it does not.
 
@@ -28,6 +29,7 @@ from scipy import stats
 import app_model2 as am
 from app_model2 import Model2, multi, origins, periods, H1, W, S1_STARTS, profile_interval
 import ccffit2 as cf
+import sysprob as sp
 
 t_start = time.time()
 VARIANTS = [(0.3, 12), (0.4, 12), (0.5, 12), (0.6, 12), (0.7, 12), (0.5, 6), (0.5, 18), (0.5, 24)]   # (THRESH, WINDOW)
@@ -114,28 +116,23 @@ def live(a):
     return np.isfinite(a) and a < 5e3
 
 
-def system_p_two(mu_hat, ac_hat, ac_map, n=400_000, seed=7):
-    """ordinary-month probability that two or more inputs are disrupted, by Monte Carlo as in app_v07_main.simulate:
-    margins held at their fitted values, origin o given dispersion ac_map[o] (independent when absent or infinite)."""
-    all_streams = [(sid, o, float(mu_hat[o][j])) for o in origins.index for j, sid in enumerate(G[o][0])]
-    sid_idx = {s[0]: k for k, s in enumerate(all_streams)}
-    K = len(all_streams)
-    in_cols = {c: [sid_idx[s] for s in shares if s.startswith(f'{c}_')] for c in inputs}
-    in_w = {c: np.array([shares[all_streams[k][0]] for k in in_cols[c]]) for c in inputs}
-    rng = np.random.default_rng(seed)
-    etas = {o: (rng.gamma(ac_map[o], 1 / ac_map[o], size=n) if live(ac_map.get(o, np.inf)) else np.ones(n)) for o in multi}
-    u = rng.random((n, K))
-    lamt = np.empty((n, K))
-    for k, (sid, o, mu1) in enumerate(all_streams):
+SYS_PTS = sp.Points(len(multi))
+
+
+def system_p_two(mu_hat, ac_hat, ac_map):
+    """ordinary-month probability that two (and one) or more inputs are disrupted, by conditional quasi-Monte Carlo as in
+    app_v07_main.simulate (sysprob.py, since v2.3): margins held at their fitted values, origin o given dispersion
+    ac_map[o] (independent when absent or infinite)."""
+    st = []
+    for o in origins.index:
         a0 = ac_hat.get(o, np.inf)
-        m = a0 * np.log1p(mu1 / a0) if live(a0) else mu1                 # fitted marginal hazard
-        a = ac_map.get(o, np.inf)
-        lamt[:, k] = a * np.expm1(m / a) * etas[o] if live(a) else m     # rate that keeps the margin under dispersion a
-    interrupted = u < -np.expm1(-lamt)
-    nd = np.zeros(n, int)
-    for c in inputs:
-        nd += (interrupted[:, in_cols[c]] * in_w[c]).sum(1) > 0.5
-    return float((nd >= 2).mean()), float((nd >= 1).mean())
+        for j, sid in enumerate(G[o][0]):
+            mu1 = float(mu_hat[o][j])
+            st.append((sid, o, float(a0 * np.log1p(mu1 / a0)) if live(a0) else mu1))     # fitted marginal hazard
+    inp = sp.Inputs(shares, [x[0] for x in st], thr=0.5)
+    acm = {o: ac_map.get(o, np.inf) for o in multi}
+    return (sp.grouped_p(inp, st, acm, list(multi), k=2, pts=SYS_PTS),
+            sp.grouped_p(inp, st, acm, list(multi), k=1, pts=SYS_PTS))
 
 
 # ---------------------------------------------------------------- 2. fits and system outputs by variant
@@ -180,8 +177,8 @@ for v in VARIANTS:
 # the main variant must reproduce the archived fit and system outputs
 m = OUT['variants'][key(MAIN)]; S0 = R0['system']['ordinary']
 assert abs(m['aic']['S1'] - R0['fits']['aic']['S1']) < 1e-6 and abs(m['aic']['IND'] - R0['fits']['aic']['IND']) < 1e-6
-assert abs(m['system']['p_two_independence'] - S0['independence']['mc']['p_two']) < 1e-12
-assert abs(m['system']['p_two_corner965'] - S0['most96.5']['mc']['p_two']) < 1e-12
+assert abs(m['system']['p_two_independence'] - S0['independence']['mc']['p_two']) < 1e-9
+assert abs(m['system']['p_two_corner965'] - S0['most96.5']['mc']['p_two']) < 1e-9
 print('main variant reproduces app_v07_main.json')
 
 # ---------------------------------------------------------------- 3. summary over the variants other than the main one

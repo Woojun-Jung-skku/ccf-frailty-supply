@@ -1,0 +1,737 @@
+{
+ "files": 183,
+ "records": 3786,
+ "coverage": {
+  "China": [
+   "2016-01-01",
+   "2024-12-01"
+  ],
+  "Japan": [
+   "2014-01-01",
+   "2025-12-01"
+  ],
+  "USA": [
+   "2014-01-01",
+   "2025-12-01"
+  ]
+ },
+ "measure": {
+  "280429_China": "weight",
+  "280429_USA": "value",
+  "280461_China": "weight",
+  "280461_Japan": "weight",
+  "280461_USA": "weight",
+  "281111_China": "weight",
+  "281111_Japan": "weight",
+  "281290_China": "weight",
+  "281290_Japan": "weight",
+  "281290_USA": "weight",
+  "282560_China": "weight",
+  "282560_Japan": "weight",
+  "282560_USA": "weight",
+  "282619_China": "weight",
+  "282619_Japan": "weight",
+  "282619_USA": "value",
+  "370790_Japan": "weight",
+  "370790_USA": "weight",
+  "381800_China": "weight",
+  "381800_Japan": "weight",
+  "381800_USA": "value",
+  "392099_China": "weight",
+  "392099_Japan": "weight",
+  "392099_USA": "value",
+  "811292_China": "weight",
+  "811292_Japan": "weight"
+ },
+ "n_streams": 26,
+ "agreement": {
+  "all": {
+   "stream_months": 2954,
+   "import_onsets": 186,
+   "mirror_onsets": 190,
+   "both": 50,
+   "import_only": 136,
+   "mirror_only": 140,
+   "neither": 2628,
+   "kappa": 0.21607193680145798,
+   "share_same_month": 0.26881720430107525,
+   "share_within_one": 0.510752688172043,
+   "share_mirror_confirmed": 0.2631578947368421
+  },
+  "China": {
+   "stream_months": 774,
+   "import_onsets": 38,
+   "mirror_onsets": 46,
+   "both": 19,
+   "import_only": 19,
+   "mirror_only": 27,
+   "neither": 709,
+   "kappa": 0.42126137841352396,
+   "share_same_month": 0.5,
+   "share_within_one": 0.6578947368421053,
+   "share_mirror_confirmed": 0.41304347826086957
+  },
+  "Japan": {
+   "stream_months": 1160,
+   "import_onsets": 50,
+   "mirror_onsets": 51,
+   "both": 15,
+   "import_only": 35,
+   "mirror_only": 36,
+   "neither": 1074,
+   "kappa": 0.26503658754238746,
+   "share_same_month": 0.3,
+   "share_within_one": 0.48,
+   "share_mirror_confirmed": 0.29411764705882354
+  },
+  "USA": {
+   "stream_months": 1020,
+   "import_onsets": 98,
+   "mirror_onsets": 93,
+   "both": 16,
+   "import_only": 82,
+   "mirror_only": 77,
+   "neither": 845,
+   "kappa": 0.08161185104648022,
+   "share_same_month": 0.16326530612244897,
+   "share_within_one": 0.46938775510204084,
+   "share_mirror_confirmed": 0.17204301075268819
+  }
+ },
+ "log_quantity_correlation": {
+  "280429_China": 0.917742798922319,
+  "280429_USA": 0.2565405294757853,
+  "280461_China": 0.824135552443655,
+  "280461_Japan": 0.3728532345200224,
+  "280461_USA": 0.37210558215334427,
+  "281111_China": 0.6992314625549293,
+  "281111_Japan": 0.7484956265918332,
+  "281290_China": 0.575318127641304,
+  "281290_Japan": 0.8887247410810265,
+  "281290_USA": 0.09798889474632676,
+  "282560_China": 0.6999063789205692,
+  "282560_Japan": 0.5294577297255885,
+  "282560_USA": -0.0950275142990834,
+  "282619_China": 0.6903353143425015,
+  "282619_Japan": 0.841643469084042,
+  "282619_USA": 0.056540587819229444,
+  "370790_Japan": 0.6832102256782997,
+  "370790_USA": -0.20953171754024455,
+  "381800_China": 0.22447263745270898,
+  "381800_Japan": 0.6407013150605468,
+  "381800_USA": 0.0008915030339281068,
+  "392099_China": 0.2604742304855369,
+  "392099_Japan": 0.8019697154258869,
+  "392099_USA": 0.28910692057352655,
+  "811292_China": 0.8491470024516935,
+  "811292_Japan": 0.3330837056654668
+ },
+ "log_quantity_correlation_median": 0.5523879286834462,
+ "co_onsets": {
+  "China": {
+   "months_in_window": 96,
+   "import_k_counts": {
+    "0": 67,
+    "1": 22,
+    "2": 6,
+    "4": 1
+   },
+   "mirror_k_counts": {
+    "0": 64,
+    "1": 23,
+    "2": 6,
+    "3": 2,
+    "5": 1
+   },
+   "import_multi": [
+    {
+     "period": "2019-02",
+     "import_k": 2,
+     "mirror_k": 1,
+     "mirror_k_within_one": 1
+    },
+    {
+     "period": "2020-05",
+     "import_k": 2,
+     "mirror_k": 3,
+     "mirror_k_within_one": 3
+    },
+    {
+     "period": "2022-02",
+     "import_k": 4,
+     "mirror_k": 5,
+     "mirror_k_within_one": 5
+    },
+    {
+     "period": "2022-04",
+     "import_k": 2,
+     "mirror_k": 0,
+     "mirror_k_within_one": 1
+    },
+    {
+     "period": "2022-09",
+     "import_k": 2,
+     "mirror_k": 2,
+     "mirror_k_within_one": 2
+    },
+    {
+     "period": "2023-07",
+     "import_k": 2,
+     "mirror_k": 0,
+     "mirror_k_within_one": 1
+    },
+    {
+     "period": "2023-10",
+     "import_k": 2,
+     "mirror_k": 2,
+     "mirror_k_within_one": 3
+    }
+   ],
+   "mirror_multi": [
+    {
+     "period": "2017-01",
+     "mirror_k": 2,
+     "import_k": 0
+    },
+    {
+     "period": "2018-10",
+     "mirror_k": 2,
+     "import_k": 0
+    },
+    {
+     "period": "2020-02",
+     "mirror_k": 3,
+     "import_k": 1
+    },
+    {
+     "period": "2020-05",
+     "mirror_k": 3,
+     "import_k": 2
+    },
+    {
+     "period": "2020-08",
+     "mirror_k": 2,
+     "import_k": 0
+    },
+    {
+     "period": "2020-10",
+     "mirror_k": 2,
+     "import_k": 1
+    },
+    {
+     "period": "2022-02",
+     "mirror_k": 5,
+     "import_k": 4
+    },
+    {
+     "period": "2022-09",
+     "mirror_k": 2,
+     "import_k": 2
+    },
+    {
+     "period": "2023-10",
+     "mirror_k": 2,
+     "import_k": 2
+    }
+   ],
+   "import_multi_confirmed_exact": 4,
+   "import_multi_confirmed_within_one": 4
+  },
+  "Japan": {
+   "months_in_window": 132,
+   "import_k_counts": {
+    "0": 87,
+    "1": 42,
+    "2": 1,
+    "3": 2
+   },
+   "mirror_k_counts": {
+    "0": 87,
+    "1": 39,
+    "2": 6
+   },
+   "import_multi": [
+    {
+     "period": "2016-06",
+     "import_k": 3,
+     "mirror_k": 0,
+     "mirror_k_within_one": 1
+    },
+    {
+     "period": "2019-07",
+     "import_k": 2,
+     "mirror_k": 2,
+     "mirror_k_within_one": 2
+    },
+    {
+     "period": "2022-11",
+     "import_k": 3,
+     "mirror_k": 1,
+     "mirror_k_within_one": 1
+    }
+   ],
+   "mirror_multi": [
+    {
+     "period": "2019-07",
+     "mirror_k": 2,
+     "import_k": 2
+    },
+    {
+     "period": "2020-07",
+     "mirror_k": 2,
+     "import_k": 0
+    },
+    {
+     "period": "2021-06",
+     "mirror_k": 2,
+     "import_k": 1
+    },
+    {
+     "period": "2021-09",
+     "mirror_k": 2,
+     "import_k": 0
+    },
+    {
+     "period": "2023-01",
+     "mirror_k": 2,
+     "import_k": 0
+    },
+    {
+     "period": "2025-09",
+     "mirror_k": 2,
+     "import_k": 1
+    }
+   ],
+   "import_multi_confirmed_exact": 1,
+   "import_multi_confirmed_within_one": 1
+  },
+  "USA": {
+   "months_in_window": 132,
+   "import_k_counts": {
+    "0": 61,
+    "1": 51,
+    "2": 14,
+    "3": 5,
+    "4": 1
+   },
+   "mirror_k_counts": {
+    "0": 60,
+    "1": 54,
+    "2": 15,
+    "3": 3
+   },
+   "import_multi": [
+    {
+     "period": "2015-01",
+     "import_k": 3,
+     "mirror_k": 0,
+     "mirror_k_within_one": 0
+    },
+    {
+     "period": "2015-10",
+     "import_k": 2,
+     "mirror_k": 2,
+     "mirror_k_within_one": 3
+    },
+    {
+     "period": "2015-11",
+     "import_k": 2,
+     "mirror_k": 0,
+     "mirror_k_within_one": 3
+    },
+    {
+     "period": "2016-08",
+     "import_k": 2,
+     "mirror_k": 1,
+     "mirror_k_within_one": 1
+    },
+    {
+     "period": "2017-04",
+     "import_k": 2,
+     "mirror_k": 0,
+     "mirror_k_within_one": 1
+    },
+    {
+     "period": "2017-11",
+     "import_k": 2,
+     "mirror_k": 1,
+     "mirror_k_within_one": 3
+    },
+    {
+     "period": "2018-05",
+     "import_k": 2,
+     "mirror_k": 1,
+     "mirror_k_within_one": 2
+    },
+    {
+     "period": "2019-09",
+     "import_k": 2,
+     "mirror_k": 1,
+     "mirror_k_within_one": 3
+    },
+    {
+     "period": "2020-02",
+     "import_k": 2,
+     "mirror_k": 1,
+     "mirror_k_within_one": 2
+    },
+    {
+     "period": "2020-07",
+     "import_k": 2,
+     "mirror_k": 2,
+     "mirror_k_within_one": 4
+    },
+    {
+     "period": "2020-08",
+     "import_k": 2,
+     "mirror_k": 1,
+     "mirror_k_within_one": 4
+    },
+    {
+     "period": "2021-08",
+     "import_k": 3,
+     "mirror_k": 1,
+     "mirror_k_within_one": 2
+    },
+    {
+     "period": "2021-10",
+     "import_k": 3,
+     "mirror_k": 3,
+     "mirror_k_within_one": 4
+    },
+    {
+     "period": "2022-01",
+     "import_k": 2,
+     "mirror_k": 1,
+     "mirror_k_within_one": 3
+    },
+    {
+     "period": "2023-01",
+     "import_k": 2,
+     "mirror_k": 0,
+     "mirror_k_within_one": 2
+    },
+    {
+     "period": "2023-07",
+     "import_k": 2,
+     "mirror_k": 1,
+     "mirror_k_within_one": 3
+    },
+    {
+     "period": "2024-04",
+     "import_k": 3,
+     "mirror_k": 0,
+     "mirror_k_within_one": 1
+    },
+    {
+     "period": "2024-12",
+     "import_k": 4,
+     "mirror_k": 1,
+     "mirror_k_within_one": 4
+    },
+    {
+     "period": "2025-09",
+     "import_k": 3,
+     "mirror_k": 2,
+     "mirror_k_within_one": 3
+    },
+    {
+     "period": "2025-11",
+     "import_k": 2,
+     "mirror_k": 0,
+     "mirror_k_within_one": 1
+    }
+   ],
+   "mirror_multi": [
+    {
+     "period": "2015-10",
+     "mirror_k": 2,
+     "import_k": 2
+    },
+    {
+     "period": "2016-11",
+     "mirror_k": 2,
+     "import_k": 1
+    },
+    {
+     "period": "2018-02",
+     "mirror_k": 2,
+     "import_k": 1
+    },
+    {
+     "period": "2018-07",
+     "mirror_k": 2,
+     "import_k": 0
+    },
+    {
+     "period": "2018-09",
+     "mirror_k": 2,
+     "import_k": 1
+    },
+    {
+     "period": "2019-08",
+     "mirror_k": 2,
+     "import_k": 1
+    },
+    {
+     "period": "2019-11",
+     "mirror_k": 2,
+     "import_k": 1
+    },
+    {
+     "period": "2020-04",
+     "mirror_k": 2,
+     "import_k": 0
+    },
+    {
+     "period": "2020-07",
+     "mirror_k": 2,
+     "import_k": 2
+    },
+    {
+     "period": "2020-09",
+     "mirror_k": 3,
+     "import_k": 0
+    },
+    {
+     "period": "2021-05",
+     "mirror_k": 2,
+     "import_k": 0
+    },
+    {
+     "period": "2021-10",
+     "mirror_k": 3,
+     "import_k": 3
+    },
+    {
+     "period": "2021-12",
+     "mirror_k": 2,
+     "import_k": 1
+    },
+    {
+     "period": "2023-05",
+     "mirror_k": 2,
+     "import_k": 1
+    },
+    {
+     "period": "2023-09",
+     "mirror_k": 3,
+     "import_k": 1
+    },
+    {
+     "period": "2025-01",
+     "mirror_k": 2,
+     "import_k": 0
+    },
+    {
+     "period": "2025-02",
+     "mirror_k": 2,
+     "import_k": 1
+    },
+    {
+     "period": "2025-09",
+     "mirror_k": 2,
+     "import_k": 3
+    }
+   ],
+   "import_multi_confirmed_exact": 4,
+   "import_multi_confirmed_within_one": 15
+  }
+ },
+ "germanium_2023": {
+  "811292_China": {
+   "2023-06": {
+    "mirror_q": 31996.0,
+    "mirror_trailing_median": 28896.5,
+    "mirror_onset": 0,
+    "import_onset": 0,
+    "import_active": true
+   },
+   "2023-07": {
+    "mirror_q": 32419.0,
+    "mirror_trailing_median": 28896.5,
+    "mirror_onset": 0,
+    "import_onset": 0,
+    "import_active": true
+   },
+   "2023-08": {
+    "mirror_q": 36037.0,
+    "mirror_trailing_median": 31646.5,
+    "mirror_onset": 0,
+    "import_onset": 0,
+    "import_active": true
+   },
+   "2023-09": {
+    "mirror_q": 29500.0,
+    "mirror_trailing_median": 31646.5,
+    "mirror_onset": 0,
+    "import_onset": 0,
+    "import_active": true
+   },
+   "2023-10": {
+    "mirror_q": 29196.0,
+    "mirror_trailing_median": 31646.5,
+    "mirror_onset": 0,
+    "import_onset": 0,
+    "import_active": true
+   },
+   "2023-11": {
+    "mirror_q": 24998.164,
+    "mirror_trailing_median": 30398.5,
+    "mirror_onset": 0,
+    "import_onset": 0,
+    "import_active": true
+   },
+   "2023-12": {
+    "mirror_q": 42166.0,
+    "mirror_trailing_median": 30398.5,
+    "mirror_onset": 0,
+    "import_onset": 0,
+    "import_active": true
+   }
+  },
+  "282560_China": {
+   "2023-06": {
+    "mirror_q": 181823.0,
+    "mirror_trailing_median": 162870.5,
+    "mirror_onset": 0,
+    "import_onset": 0,
+    "import_active": true
+   },
+   "2023-07": {
+    "mirror_q": 148473.0,
+    "mirror_trailing_median": 174065.0,
+    "mirror_onset": 0,
+    "import_onset": 0,
+    "import_active": true
+   },
+   "2023-08": {
+    "mirror_q": 128615.0,
+    "mirror_trailing_median": 170628.5,
+    "mirror_onset": 0,
+    "import_onset": 0,
+    "import_active": true
+   },
+   "2023-09": {
+    "mirror_q": 161432.0,
+    "mirror_trailing_median": 153953.5,
+    "mirror_onset": 0,
+    "import_onset": 0,
+    "import_active": true
+   },
+   "2023-10": {
+    "mirror_q": 141716.0,
+    "mirror_trailing_median": 160433.0,
+    "mirror_onset": 0,
+    "import_onset": 0,
+    "import_active": true
+   },
+   "2023-11": {
+    "mirror_q": 164475.0,
+    "mirror_trailing_median": 153953.5,
+    "mirror_onset": 0,
+    "import_onset": 0,
+    "import_active": true
+   },
+   "2023-12": {
+    "mirror_q": 120771.0,
+    "mirror_trailing_median": 160433.0,
+    "mirror_onset": 0,
+    "import_onset": 0,
+    "import_active": true
+   }
+  }
+ },
+ "refit": {
+  "nll": {
+   "S1": 816.0276619225675,
+   "IND": 821.1023358577856
+  },
+  "aic": {
+   "S1": 1710.055323845135,
+   "IND": 1714.2046717155713
+  },
+  "beta": 1.078537219524477,
+  "converged": {
+   "S1": true,
+   "IND": true
+  },
+  "origins": {
+   "China": {
+    "ac_hat": 0.7405770459191642,
+    "ac_lo": 0.3591851130993426,
+    "ac_hi": 2.074996535656665,
+    "lr_boundary": 10.147344695517404
+   },
+   "Japan": {
+    "ac_hat": 9999.99999999999,
+    "ac_lo": 1.5035466106511073,
+    "ac_hi": Infinity,
+    "lr_boundary": -1.1368683772161603e-12
+   },
+   "USA": {
+    "ac_hat": 9999.99999999999,
+    "ac_lo": 3.759451437668725,
+    "ac_hi": Infinity,
+    "lr_boundary": -1.1368683772161603e-12
+   }
+  },
+  "lr_all": 10.149347870436259,
+  "onsets": {
+   "China": 46,
+   "Japan": 51,
+   "USA": 93
+  },
+  "stream_months": {
+   "China": 774,
+   "Japan": 1160,
+   "USA": 1020
+  }
+ },
+ "refit_import_same_risk_set": {
+  "nll": {
+   "S1": 810.5383568947643,
+   "IND": 812.2810674089877
+  },
+  "aic": {
+   "S1": 1699.0767137895286,
+   "IND": 1696.5621348179754
+  },
+  "beta": 1.2818958679592767,
+  "converged": {
+   "S1": true,
+   "IND": true
+  },
+  "origins": {
+   "China": {
+    "ac_hat": 1.4650965714902768,
+    "ac_lo": 0.5076240213179777,
+    "ac_hi": Infinity,
+    "lr_boundary": 2.464210597463307
+   },
+   "Japan": {
+    "ac_hat": 9999.99999999999,
+    "ac_lo": 1.4223658590313475,
+    "ac_hi": Infinity,
+    "lr_boundary": -1.5916157281026244e-12
+   },
+   "USA": {
+    "ac_hat": 5.212270861929924,
+    "ac_lo": 1.6304883679558526,
+    "ac_hi": Infinity,
+    "lr_boundary": 1.0189955586477026
+   }
+  },
+  "lr_all": 3.485421028446808,
+  "onsets": {
+   "China": 38,
+   "Japan": 50,
+   "USA": 98
+  },
+  "stream_months": {
+   "China": 774,
+   "Japan": 1160,
+   "USA": 1020
+  }
+ }
+}

@@ -4,8 +4,11 @@ of 200 points in log alpha_c (0.05 to 1e4). Priors on log alpha_c:
   P1 independence-leaning N(log 20, 1), P2 neutral N(log 2, 1.5^2), P3 strong-common-cause N(log 0.5, 1),
   P4 hierarchical: log alpha_c,g ~ N(nu, tau^2), nu ~ N(log 2, 1.5^2), tau ~ half-N(0, 1) (grid integration).
 Posterior of beta_J = 1/(1+alpha_c) per group and prior; posterior predictive P(two or more inputs disrupted, ordinary
-month) by the first-order (pairwise) formula, which is additive across groups; lower and upper posterior expectations
-over the class. Output: work/app/app_v07_priors.json
+month) as P_IND + sum_g I_g(alpha_g), with each group's contribution I_g computed exactly by sysprob.py (conditional
+quasi-Monte Carlo, the group at alpha_g and the other groups independent; since v2.3, before which I_g came from the
+first-order pairwise formula). The sum is additive across groups up to the interaction between groups, which is checked
+at the 96.5% corner against the joint value of app_v07_main.json; lower and upper posterior expectations over the class.
+Output: work/app/app_v07_priors.json
 """
 import os as _os
 SP_ROOT = _os.environ.get('PAPER_S_ROOT') or _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
@@ -17,6 +20,7 @@ import app_model2 as am
 from app_model2 import Model2, GROUPS, multi, origins, H1, W, S1_STARTS
 import ccffit2 as cf
 import ccfmodel as cm
+import sysprob as sp
 
 t_start = time.time()
 MAIN = json.load(open(f'{W}/app_v07_main.json'))
@@ -61,25 +65,25 @@ def mu_for(o, mu, a):
     return a * np.expm1(m / a) if live(a) else m
 
 
-sids_all = [s for o in origins.index for s in GROUPS[o][0]]
-inputs2 = {}
-for sid in sids_all:
-    inputs2.setdefault(sid.split('_')[0], []).append(sid)
-h2 = cm.ReliabilityPolynomial(sids_all, inputs=inputs2, shares=shares, k_fail=2, thr=0.5)
-p = {s: float(np.exp(-marg_hazard(o, mu1))) for o in origins.index for s, mu1 in zip(GROUPS[o][0], mu_hat[o])}
-P_IND = 1 - h2(p)
+st_all = [(sid, o, float(marg_hazard(o, mu1))) for o in origins.index for sid, mu1 in zip(GROUPS[o][0], mu_hat[o])]
+SYS_INP = sp.Inputs(shares, [s[0] for s in st_all], thr=0.5)
+PTS1 = sp.Points(1)
+
+
+def p_two_group(o, a):
+    """exact P(two or more inputs disrupted, ordinary month) with group o at dispersion a, every other stream independent"""
+    return sp.grouped_p(SYS_INP, st_all, {o: a}, [o], k=2, pts=PTS1)
+
+
+P_IND = p_two_group(multi[0], np.inf)
 I = {}
 for o in multi:
-    vals = []
-    for a in ac_grid:
-        if a > 5e3:
-            vals.append(0.0); continue
-        C = cm.margins_and_pair_cov(mu_for(o, mu_hat[o], a), AP, a)[1]
-        vals.append(-cm.importance_pairwise(h2, p, [list(GROUPS[o][0])], [C])['total'])
-    I[o] = np.array(vals)                                      # increase in P(two or more) due to group o at dispersion a
-    print(f'{o}: I_g at alpha_c=0.05 {100 * I[o][0]:.3f} pp, at 0.5 {100 * np.interp(np.log(0.5), la_grid, I[o]):.3f}, at 2 {100 * np.interp(np.log(2), la_grid, I[o]):.3f}, at 20 {100 * np.interp(np.log(20), la_grid, I[o]):.3f}')
+    I[o] = np.array([p_two_group(o, a) - P_IND if a <= 5e3 else 0.0 for a in ac_grid])   # increase in P due to group o
+    print(f'{o}: I_g at alpha_c=0.05 {100 * I[o][0]:.3f} pp, at 0.5 {100 * np.interp(np.log(0.5), la_grid, I[o]):.3f}, at 2 {100 * np.interp(np.log(2), la_grid, I[o]):.3f}, at 20 {100 * np.interp(np.log(20), la_grid, I[o]):.3f}  ({time.time() - t_start:.0f}s)')
 check = P_IND + sum(np.interp(np.log(MAIN['alpha_c'][o]['ac_lo96.5']), la_grid, I[o]) for o in multi)
-print(f'check additivity: P at the 96.5% corner by sum of I_g {100 * check:.4f}% vs joint pairwise {100 * MAIN["system"]["ordinary"]["most96.5"]["pairwise"]:.4f}%; P_IND {100 * P_IND:.4f}% vs {100 * MAIN["system"]["ordinary"]["independence"]["pairwise"]:.4f}%')
+joint = MAIN['system']['ordinary']['most96.5']['mc']['p_two']
+print(f'check additivity: P at the 96.5% corner by sum of I_g {100 * check:.4f}% vs joint exact {100 * joint:.4f}%; P_IND {100 * P_IND:.4f}% vs {100 * MAIN["system"]["ordinary"]["independence"]["mc"]["p_two"]:.4f}%')
+ADD_CHECK = dict(sum_of_groups=float(check), joint=float(joint), interaction=float(joint - check))
 
 # ---------------------------------------------------------------- 3. priors and posteriors
 PRIORS = {'P1': (np.log(20.0), 1.0), 'P2': (np.log(2.0), 1.5), 'P3': (np.log(0.5), 1.0)}
@@ -98,7 +102,7 @@ def summarise_post(w, o):
                 I_mean=float(np.sum(w * I[o])))
 
 
-res = {'grid': dict(n=NG, lo=0.05, hi=1e4), 'P_IND': P_IND, 'posteriors': {}, 'predictive': {}, 'prior_only': {}}
+res = {'grid': dict(n=NG, lo=0.05, hi=1e4), 'P_IND': P_IND, 'additivity_check': ADD_CHECK, 'posteriors': {}, 'predictive': {}, 'prior_only': {}}
 # prior-only summaries (what the prior alone says about beta_J)
 for name, (m, s) in PRIORS.items():
     w = stats.norm.pdf(la_grid, m, s); w /= w.sum()

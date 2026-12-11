@@ -1,0 +1,169 @@
+{
+ "families": {
+  "gamma": {
+   "nll": 861.7611845889053,
+   "aic": 1801.5223691778106,
+   "npar": 39,
+   "converged": true,
+   "beta": 1.1267537412163358,
+   "origin": {
+    "China": {
+     "dep_hat": -0.6808854678497377,
+     "lr_boundary": 1.9018468150939043,
+     "dep_bound965": 0.6280315073289009,
+     "at_independence": false,
+     "pair_ratio_fitted": 1.4723477412494728,
+     "pair_ratio_bound": 2.655779648479558,
+     "mu_median": 0.046905256457094584
+    },
+    "Japan": {
+     "dep_hat": -9.210340371976182,
+     "lr_boundary": -1.1368683772161603e-12,
+     "dep_bound965": -0.018504934939433098,
+     "at_independence": true,
+     "pair_ratio_fitted": 1.0000000000002223,
+     "pair_ratio_bound": 1.9528325611109352,
+     "mu_median": 0.015267484883729466
+    },
+    "USA": {
+     "dep_hat": -1.6510315843972996,
+     "lr_boundary": 1.0189935657742808,
+     "dep_bound965": -0.2724655481325395,
+     "at_independence": false,
+     "pair_ratio_fitted": 1.1715847754321007,
+     "pair_ratio_bound": 1.6513658933850253,
+     "mu_median": 0.09476295100482376
+    }
+   },
+   "system": {
+    "independence": 0.012021788637200728,
+    "fitted": 0.013275144244210082,
+    "corner965": 0.016952479377679887
+   }
+  },
+  "invgauss": {
+   "nll": 861.7923645984696,
+   "aic": 1801.5847291969392,
+   "npar": 39,
+   "converged": true,
+   "beta": 1.1086981359272594,
+   "origin": {
+    "China": {
+     "dep_hat": -0.7008564813005265,
+     "lr_boundary": 1.7631081128402002,
+     "dep_bound965": 0.8929355185863296,
+     "at_independence": false,
+     "pair_ratio_fitted": 1.453081194642157,
+     "pair_ratio_bound": 2.930058838076279,
+     "mu_median": 0.046926650263578194
+    },
+    "Japan": {
+     "dep_hat": -9.210340371976182,
+     "lr_boundary": -6.59383658785373e-12,
+     "dep_bound965": 0.2943295905378878,
+     "at_independence": true,
+     "pair_ratio_fitted": 0.9999999999997092,
+     "pair_ratio_bound": 2.270946734492467,
+     "mu_median": 0.015267470358153493
+    },
+    "USA": {
+     "dep_hat": -1.5457834863794084,
+     "lr_boundary": 1.0953722031304096,
+     "dep_bound965": -0.041432390944991696,
+     "at_independence": false,
+     "pair_ratio_fitted": 1.1866269110382386,
+     "pair_ratio_bound": 1.7499880794220948,
+     "mu_median": 0.09488795177828717
+    }
+   },
+   "system": {
+    "independence": 0.012034944565687494,
+    "fitted": 0.013228168310067043,
+    "corner965": 0.01752565261497592
+   }
+  },
+  "lognormal": {
+   "nll": 861.8182070114818,
+   "aic": 1801.6364140229637,
+   "npar": 39,
+   "converged": true,
+   "beta": 1.1058171844609084,
+   "origin": {
+    "China": {
+     "dep_hat": -0.7193396215703308,
+     "lr_boundary": 1.7121047776022351,
+     "dep_bound965": 1.1974248449779996,
+     "at_independence": false,
+     "pair_ratio_fitted": 1.4409524750024458,
+     "pair_ratio_bound": 3.11608331635159,
+     "mu_median": 0.046967684363547084
+    },
+    "Japan": {
+     "dep_hat": -9.210340371976182,
+     "lr_boundary": 1.4097167877480388e-11,
+     "dep_bound965": 0.4663209679543089,
+     "at_independence": true,
+     "pair_ratio_fitted": 1.00000000000026,
+     "pair_ratio_bound": 2.453859364015341,
+     "mu_median": 0.015267484667111569
+    },
+    "USA": {
+     "dep_hat": -1.542683529330474,
+     "lr_boundary": 1.0946907123479832,
+     "dep_bound965": 0.05124611095045889,
+     "at_independence": false,
+     "pair_ratio_fitted": 1.1865035530388206,
+     "pair_ratio_bound": 1.7702238212988437,
+     "mu_median": 0.09488849096670773
+    }
+   },
+   "system": {
+    "independence": 0.01204354620367707,
+    "fitted": 0.013203406649204405,
+    "corner965": 0.01779847784519146
+   }
+  },
+  "stable": {
+   "nll": 862.783822529935,
+   "aic": 1803.56764505987,
+   "npar": 39,
+   "converged": true,
+   "beta": 1.0882608657240251,
+   "origin": {
+    "China": {
+     "dep_hat": 1.0,
+     "lr_boundary": -7.958078640513122e-12,
+     "dep_bound965": 0.8354762702840324,
+     "at_independence": true,
+     "pair_ratio_fitted": 1.0000000000000038,
+     "pair_ratio_bound": 3.586587112068849,
+     "mu_median": 0.046991290173948354
+    },
+    "Japan": {
+     "dep_hat": 0.9739201146555406,
+     "lr_boundary": 0.635460417795457,
+     "dep_bound965": 0.8597720081263615,
+     "at_independence": false,
+     "pair_ratio_fitted": 3.2853190548746922,
+     "pair_ratio_bound": 8.191473975801541,
+     "mu_median": 0.01381009065438696
+    },
+    "USA": {
+     "dep_hat": 0.9836637370610526,
+     "lr_boundary": 0.24227999728373106,
+     "dep_bound965": 0.8806703488713737,
+     "at_independence": false,
+     "pair_ratio_fitted": 1.2155762897199103,
+     "pair_ratio_bound": 2.1662265872414457,
+     "mu_median": 0.0913788033536227
+    }
+   },
+   "system": {
+    "independence": 0.01230900853315858,
+    "fitted": 0.013106026945956462,
+    "corner965": 0.02292774757608533
+   }
+  }
+ },
+ "elapsed_s": 36.074187994003296
+}

@@ -84,7 +84,7 @@ tok['S8_LU'] = f"{100 * lu['lower']:.2f}% ({lu['argmin']}) and {100 * lu['upper'
 
 # bootstrap
 if boot is not None:
-    s = boot['summary']; r = boot['ranking']; m = boot['mc_check']; og = boot['original']
+    s = boot['summary']; r = boot['ranking']; m = boot.get('checks') or boot['mc_check']; og = boot['original']
     pc = lambda v: f'{100 * v:.2f}'
     tok['BL'] = f"{pc(s['L']['q05'])}–{pc(s['L']['q95'])}"
     tok['BU'] = f"{pc(s['U']['q05'])}–{pc(s['U']['q95'])}"
@@ -99,10 +99,11 @@ if boot is not None:
     tok['BR2'] = f"{100 * r['top2set_same_most']['China']:.0f}%"
     tok['BRALL'] = f"{100 * r['overall_lead_same_most']:.0f}%"
     tok['BSD_L'] = pc(s['L']['sd']); tok['BSD_U'] = pc(s['U']['sd'])
-    tok['BMC'] = f"{100 * m['most_pw_corrected_vs_mc']['mean_diff']:+.3f}".replace('-', '−')
-    tok['BMC_MAX'] = f"{100 * m['most_pw_corrected_vs_mc']['max_abs_diff']:.2f}"
-    tok['BMC_CORR'] = f"{m['most_pw_corrected_vs_mc']['corr']:.3f}"
-    tok['BGRID'] = f"{100 * m['grid_max_at_corner']:.0f}%"
+    if 'most_pw_corrected_vs_mc' in m:          # v2.2 and before: corrected pairwise values checked against Monte Carlo
+        tok['BMC'] = f"{100 * m['most_pw_corrected_vs_mc']['mean_diff']:+.3f}".replace('-', '−')
+        tok['BMC_MAX'] = f"{100 * m['most_pw_corrected_vs_mc']['max_abs_diff']:.2f}"
+        tok['BMC_CORR'] = f"{m['most_pw_corrected_vs_mc']['corr']:.3f}"
+    tok['BGRID'] = f"{100 * m['grid_max_at_corner']:.0f}%"           # since v2.3 all three points are computed by sysprob.py
     tok["BBETA"] = f"{s['beta']['q05']:.2f} and {s['beta']['q95']:.2f}"
     tok['BONS'] = f"{s['n_onsets']['q05']:.0f} to {s['n_onsets']['q95']:.0f}"
     tok['BNONCONV'] = str(boot['nonconverged'])

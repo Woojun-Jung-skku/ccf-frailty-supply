@@ -7,3 +7,4 @@ data_raw/comtrade/*
 !data_raw/comtrade/.gitkeep
 .venv/
 work/app/korea_imports_long.csv
+data_raw/comtrade_mirror/*
