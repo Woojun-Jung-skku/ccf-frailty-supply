@@ -68,7 +68,7 @@ python3 scripts/app_v11_checks.py         # checks quoted in S10, S11 and S15 (a
 python3 scripts/app_v12_dual.py            # moving a stream and adding a second source, co-onsets across origins (Section 5.4, Fig. 7b, S9, S11, Table S15; about 5 minutes)
 ```
 
-**Figures.** The scripts write to `work/figs_v2/`; with the archived results they reproduce the files in `figures/`. The figures were drawn with Matplotlib 3.11.2 (Python 3.13). With that version the PDF files are identical apart from the creation date, and the PNG files are identical byte for byte in the original environment; other builds of Matplotlib can move the edges of text and marks by one pixel at 600 dpi.
+**Figures.** The scripts write to `work/figs_v2/`; with the archived results they reproduce the files in `figures/`. The figures were drawn with Matplotlib 3.11.2 (Python 3.13, installed with pip as above). A fresh installation with that version gives the same PNG files pixel by pixel; the PDF files can differ in the creation date, in the embedded font subsets (which depend on the version of fontTools) and in the rounding of coordinates (below 0.0001 pt). Other builds of Matplotlib can shift text and marks by a few pixels at 600 dpi.
 
 ```bash
 python3 scripts/fig1_framework.py          # Fig. 1 (concept)

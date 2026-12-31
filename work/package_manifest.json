@@ -35,6 +35,7 @@
   "fetch_comtrade_mirror.sh",
   "app_v11_mirror.py",
   "app_v11_checks.py",
+  "app_v12_dual.py",
   "tokens_v07.py",
   "figstyle.py",
   "fig1_framework.py",
