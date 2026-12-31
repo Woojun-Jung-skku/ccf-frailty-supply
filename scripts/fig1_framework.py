@@ -143,7 +143,7 @@ for i, v in enumerate([1.0, 0.83, 0.21, 0.19]):
     ax.add_patch(Rectangle((bx0, yy), 17 * v, 1.8, fc=fs.tint(fs.RED, 0.35), ec=fs.RED, lw=0.5, zorder=3))
 fs.arrow(ax, bx0, by0 - 0.8, bx0 + 18.5, by0 - 0.8, c=fs.LIGHT, lw=0.5, ms=3.6)
 T(bx0 + 18.5, by0 - 2.9, 'gain', fs=FG, ha='right')
-label(S4[0], LAB2, 'Re-sourcing priority', 'where to add a source first')
+label(S4[0], LAB2, 'Re-sourcing priority', 'which stream to move first')
 fs.save(fig, OUT)
 print(fs.margins(OUT + '.png'))
 # text extents check (mm): nothing beyond the right edge; nothing spilling out of its stage column

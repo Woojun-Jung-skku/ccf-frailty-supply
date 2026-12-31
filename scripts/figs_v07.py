@@ -1,5 +1,5 @@
 """Paper S v0.7: Figs 6 and 7 of the application under the main model (S-0 + Lunar New Year covariate on the China group).
-Reads work/app/app_v07_main.json, app_v07_diagnostic.csv, app_v07_bootstrap.json; writes fig6_application and fig7_system
+Reads work/app/app_v07_main.json, app_v07_diagnostic.csv, app_v07_bootstrap.json and app_v12_dual.json; writes fig6_application and fig7_system
 into work/figs_v2 (same file names as before; the v0.6 versions are kept in work/figs_v2/v06_backup)."""
 import os as _os
 SP_ROOT = _os.environ.get('PAPER_S_ROOT') or _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
@@ -112,12 +112,14 @@ def fig6():
 def fig7():
     """(a) P(two or more inputs disrupted) in an ordinary month: fitted value, ranges over the 90% and 96.5% boxes
     (full computation of sysprob.py filled, pairwise formula open; the 'mc' keys hold the conditional quasi-Monte Carlo
-    values since v2.3), independence dashed, 90% bootstrap ranges of the ends as grey bands; (b) re-sourcing priorities
-    by the full computation at the most dependent corner of the 96.5% box (bars) and at the fitted values (open)."""
+    values since v2.3), independence dashed, 90% bootstrap ranges of the ends as grey bands; (b) reduction from an equally
+    reliable second source outside the stream's group (app_v12_dual.py): its value under independence (light bars), what
+    the common cause adds at the most dependent corner of the 96.5% box (solid bars) and the total at the fitted values
+    (open), for the ten streams with the largest total at that corner."""
     S = MAIN['system']['ordinary']
     BOOT = json.load(open(f'{WK}/app/app_v07_bootstrap.json'))
     bs = BOOT['summary']
-    fig, axs = figure(180, 58, 2, gridspec_kw=dict(width_ratios=[1, 1.35]))
+    fig, axs = figure(180, 62, 2, gridspec_kw=dict(width_ratios=[1, 1.32]))
     ax = axs[0]
     ind_mc = 100 * S['independence']['mc']['p_two']
     ax.axhline(ind_mc, **fs.REF)
@@ -140,7 +142,7 @@ def fig7():
         ax.plot([x, x], [lo, hi], ls='none', marker='o', mfc=fs.INK, mec='white', mew=0.6, ms=5.0, zorder=5)
         ax.plot([x + DX, x + DX], [100 * S[f'least{lev}']['pairwise'], 100 * S[f'most{lev}']['pairwise']], ls='none', marker='D', mfc='white', mec=fs.INK, mew=0.9, ms=4.2, zorder=6)
     ax.set_xticks([0, 1, 2]); ax.set_xticklabels(['fitted\nvalue', '90%\nintervals', '96.5%\nintervals']); ax.set_xlim(-0.5, 2.5)
-    ax.set_ylim(0, 3.5); ax.set_yticks([0, 1, 2, 3])
+    ax.set_ylim(0, 4.0); ax.set_yticks([0, 1, 2, 3, 4])
     ax.set_ylabel('P(≥ 2 inputs disrupted\nin an ordinary month), %')
     h = [Line2D([], [], ls='none', marker='o', mfc=fs.INK, mec='white', ms=5.0, label='full computation'),
          Line2D([], [], ls='none', marker='D', mfc='white', mec=fs.INK, ms=4.2, label='pairwise formula'),
@@ -148,20 +150,25 @@ def fig7():
     ax.legend(handles=h, loc='upper center', bbox_to_anchor=(0.47, 1.02), handlelength=1.4, fontsize=SMALL, borderaxespad=0.1)
     fs.panel(ax, 'a')
     ax = axs[1]
-    pr_lo = S['most96.5']['priority_mc']; pr_hat = S['fitted']['priority_mc']
-    top = [k for k, _ in sorted(pr_lo.items(), key=lambda kv: -kv[1])[:7]]
+    DUAL = json.load(open(f'{WK}/app/app_v12_dual.json'))['origin']
+    red = {lev: DUAL[lev]['reduction_pp']['outside'] for lev in ('independence', 'fitted', 'corner')}
+    top = sorted(red['corner'], key=lambda s: -red['corner'][s])[:10]
     y = np.arange(len(top))[::-1]
-    vals_lo = [100 * pr_lo[s] for s in top]; vals_hat = [100 * pr_hat.get(s, 0.0) for s in top]
-    colr = [ORG_COL[s.split('_')[1]] for s in top]
-    ax.barh(y, vals_lo, height=0.6, color=colr)
-    ax.plot(vals_hat, y, ls='none', marker='D', mfc='white', mec=fs.INK, mew=0.9, ms=4.0, clip_on=False, zorder=5)
-    ax.set_yticks(y); ax.set_yticklabels([f"{SHORT[s.split('_')[0]]}, {ORG_LAB[s.split('_')[1]]}" for s in top])
-    ax.set_xlabel('Reduction in P(two or more inputs disrupted), %-points,\nif the stream is given a second origin outside its group')
-    ax.set_xlim(0, max(vals_lo) * 1.15)
-    h = [Patch(facecolor=fs.tint(fs.INK, 0.6), label='at the most dependent corner'),
-         Line2D([], [], ls='none', marker='D', mfc='white', mec=fs.INK, ms=4.0, label='at the fitted values')]
-    ax.legend(handles=h, loc='lower right', handlelength=1.4)
-    fs.panel(ax, 'b', dx=-62)
+    ind = np.array([red['independence'][s] for s in top]); cor = np.array([red['corner'][s] for s in top])
+    hat = np.array([red['fitted'][s] for s in top])
+    assert (cor > ind).all()
+    colr = [ORG_COL.get(s.split('_')[1], fs.GREY) for s in top]
+    ax.barh(y, ind, height=0.62, color=[fs.tint(c, 0.62) for c in colr])
+    ax.barh(y, cor - ind, left=ind, height=0.62, color=colr)
+    ax.plot(hat, y, ls='none', marker='D', mfc='white', mec=fs.INK, mew=0.9, ms=3.8, clip_on=False, zorder=5)
+    ax.set_yticks(y); ax.set_yticklabels([f"{SHORT[s.split('_')[0]]}, {ORG_LAB.get(s.split('_')[1], s.split('_')[1])}" for s in top])
+    ax.set_xlabel('Reduction in P(≥ 2 inputs disrupted), %-points,\nfrom a second source outside the group')
+    ax.set_xlim(0, 1.0); ax.set_xticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    h = [Patch(facecolor=fs.tint(fs.INK, 0.72), label='under independence'),
+         Patch(facecolor=fs.tint(fs.INK, 0.35), label='added at the most dependent corner'),
+         Line2D([], [], ls='none', marker='D', mfc='white', mec=fs.INK, ms=3.8, label='total at the fitted values')]
+    ax.legend(handles=h, loc='lower right', bbox_to_anchor=(1.03, 0.04), handlelength=1.4, fontsize=SMALL, borderaxespad=0.1)
+    fs.panel(ax, 'b', dx=-92)
     fs.save(fig, f'{OUT}/fig7_system')
 
 
