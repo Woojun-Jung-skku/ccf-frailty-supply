@@ -20,6 +20,6 @@ keywords:
   - semiconductor supply chain
   - information fusion
 version: "1.0.3"
-date-released: "2026-12-18"
+date-released: "2026-12-31"
 license: MIT
 repository-code: "https://github.com/Woojun-Jung-skku/ccf-frailty-supply"
